@@ -18,9 +18,25 @@ export function CardEstatistica({
   cor = "primary",
   destaque,
 }: CardEstatisticaProps) {
-  const corTexto = cor === "green-600" ? "text-green-600" : cor === "red-600" ? "text-red-600" : "text-primary"
-  const corFundo = cor === "green-600" ? "bg-green-600/10" : cor === "red-600" ? "bg-red-600/10" : "bg-primary/10"
-  const corIcone = cor === "green-600" ? "text-green-600" : cor === "red-600" ? "text-red-600" : "text-primary"
+  const estilos = {
+    "green-600": {
+      texto: "text-green-600",
+      fundo: "bg-green-600/10",
+      icone: "text-green-600",
+    },
+    "red-600": {
+      texto: "text-red-600",
+      fundo: "bg-red-600/10",
+      icone: "text-red-600",
+    },
+    primary: {
+      texto: "text-primary",
+      fundo: "bg-primary/10",
+      icone: "text-primary",
+    },
+  }
+
+  const estilo = estilos[cor as keyof typeof estilos] || estilos.primary
 
   return (
     <Card className={destaque ? "border-2 border-primary" : ""}>
@@ -28,11 +44,11 @@ export function CardEstatistica({
         <div className="flex items-center justify-between">
           <div className="space-y-2">
             <p className="text-sm font-medium text-muted-foreground">{titulo}</p>
-            <p className={`text-2xl font-bold ${corTexto}`}>{valor}</p>
+            <p className={`text-2xl font-bold ${estilo.texto}`}>{valor}</p>
             {descricao && <p className="text-xs text-muted-foreground">{descricao}</p>}
           </div>
-          <div className={`p-3 rounded-full ${corFundo}`}>
-            <Icone className={`h-6 w-6 ${corIcone}`} />
+          <div className={`p-3 rounded-full ${estilo.fundo}`}>
+            <Icone className={`h-6 w-6 ${estilo.icone}`} />
           </div>
         </div>
       </CardContent>
