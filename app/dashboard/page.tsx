@@ -1,24 +1,11 @@
 import { obterDadosDashboard } from "@/app/actions/dashboard"
 import { CardEstatistica } from "@/components/dashboard/card-estatistica"
+import { GraficoVendasMensais } from "@/components/dashboard/grafico-vendas-mensais"
+import { GraficoGastosCategoria } from "@/components/dashboard/grafico-gastos-categoria"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, Car, TrendingUp, DollarSign, Receipt, Target } from "lucide-react"
 import Link from "next/link"
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart as RechartsPieChart,
-  Pie,
-  Cell,
-} from "recharts"
-
-const CORES_CHART = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#6366f1"]
 
 export default async function DashboardPage() {
   const dados = await obterDadosDashboard()
@@ -112,78 +99,9 @@ export default async function DashboardPage() {
         {/* Gráficos */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Gráfico de Vendas Mensais */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Vendas Mensais</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {dadosVendasMensais.length > 0 ? (
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={dadosVendasMensais}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="mes" />
-                    <YAxis />
-                    <Tooltip
-                      formatter={(value: number) =>
-                        new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(value)
-                      }
-                    />
-                    <Legend />
-                    <Bar dataKey="vendas" fill="#3b82f6" name="Vendas" />
-                    <Bar dataKey="lucro" fill="#10b981" name="Lucro" />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
-                  Nenhuma venda registrada
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
+          <GraficoVendasMensais dados={dadosVendasMensais} />
           {/* Gráfico de Gastos por Categoria */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Gastos por Categoria</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {dadosGastosPorCategoria.length > 0 ? (
-                <ResponsiveContainer width="100%" height={300}>
-                  <RechartsPieChart>
-                    <Pie
-                      data={dadosGastosPorCategoria}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={(entry) => entry.name}
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {dadosGastosPorCategoria.map((entry: any, index: number) => (
-                        <Cell key={`cell-${index}`} fill={entry.cor || CORES_CHART[index % CORES_CHART.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value: number) =>
-                        new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(value)
-                      }
-                    />
-                  </RechartsPieChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
-                  Nenhum gasto registrado
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <GraficoGastosCategoria dados={dadosGastosPorCategoria} />
         </div>
 
         {/* Top Veículos Mais Lucrativos */}
