@@ -11,15 +11,21 @@ export async function adicionarGasto(formData: FormData) {
     const valor = Number.parseFloat(formData.get("valor") as string)
     const data_gasto = formData.get("data_gasto") as string
 
+    console.log("[v0] Data recebida do formulário:", data_gasto)
+    console.log("[v0] Tipo da data:", typeof data_gasto)
+    console.log("[v0] Dados completos:", { veiculo_id, categoria_id, descricao, valor, data_gasto })
+
     await sql`
       INSERT INTO gastos (veiculo_id, categoria_id, descricao, valor, data_gasto)
-      VALUES (${veiculo_id}, ${categoria_id}, ${descricao}, ${valor}, ${data_gasto})
+      VALUES (${veiculo_id}, ${categoria_id}, ${descricao}, ${valor}, ${data_gasto}::date)
     `
+
+    console.log("[v0] Gasto inserido com sucesso")
 
     revalidatePath(`/veiculos/${veiculo_id}/gastos`)
     return { success: true }
   } catch (error) {
-    console.error("Erro ao adicionar gasto:", error)
+    console.error("[v0] Erro ao adicionar gasto:", error)
     return { success: false, error: "Erro ao adicionar gasto" }
   }
 }
