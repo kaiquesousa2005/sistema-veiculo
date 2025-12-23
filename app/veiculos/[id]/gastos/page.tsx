@@ -1,6 +1,7 @@
 import { obterVeiculo, listarGastosVeiculo, listarCategorias } from "@/app/actions/gastos"
 import { ModalAdicionarGasto } from "@/components/modal-adicionar-gasto"
 import { TabelaGastos } from "@/components/tabela-gastos"
+import { BotaoExportarPdf } from "@/components/botao-exportar-pdf"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Car, Bike } from "lucide-react"
 import Link from "next/link"
@@ -52,7 +53,10 @@ export default async function GastosVeiculoPage({ params }: PageProps) {
                 </p>
               </div>
             </div>
-            <ModalAdicionarGasto veiculoId={veiculoId} categorias={categorias} />
+            <div className="flex items-center gap-3">
+              <BotaoExportarPdf veiculo={veiculo} gastos={gastos} />
+              <ModalAdicionarGasto veiculoId={veiculoId} categorias={categorias} />
+            </div>
           </div>
         </div>
       </header>
