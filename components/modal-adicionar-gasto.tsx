@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -29,6 +29,7 @@ export function ModalAdicionarGasto({ veiculoId, categorias }: ModalAdicionarGas
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
+  const formRef = useRef<HTMLFormElement>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -40,12 +41,12 @@ export function ModalAdicionarGasto({ veiculoId, categorias }: ModalAdicionarGas
     const result = await adicionarGasto(formData)
 
     if (result.success) {
+      formRef.current?.reset()
       toast({
         title: "Gasto adicionado!",
         description: "O gasto foi registrado com sucesso.",
       })
       setOpen(false)
-      e.currentTarget.reset()
     } else {
       toast({
         title: "Erro",
@@ -68,7 +69,7 @@ export function ModalAdicionarGasto({ veiculoId, categorias }: ModalAdicionarGas
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
-        <form onSubmit={handleSubmit}>
+        <form ref={formRef} onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Adicionar Gasto</DialogTitle>
             <DialogDescription>Registre um novo gasto para este veículo</DialogDescription>

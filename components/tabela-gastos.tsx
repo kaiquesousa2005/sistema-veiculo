@@ -33,13 +33,6 @@ interface TabelaGastosProps {
 export function TabelaGastos({ gastos }: TabelaGastosProps) {
   const { toast } = useToast()
 
-  console.log("[v0] Gastos recebidos na tabela:", gastos)
-  if (gastos.length > 0) {
-    console.log("[v0] Primeira data_gasto:", gastos[0].data_gasto)
-    console.log("[v0] Tipo da primeira data_gasto:", typeof gastos[0].data_gasto)
-    console.log("[v0] Tentando converter para Date:", new Date(gastos[0].data_gasto))
-  }
-
   async function handleExcluir(id: number, veiculoId: number) {
     const result = await excluirGasto(id, veiculoId)
     if (result.success) {
@@ -104,11 +97,9 @@ export function TabelaGastos({ gastos }: TabelaGastosProps) {
             </TableHeader>
             <TableBody>
               {dados.gastos.map((gasto) => {
-                console.log(`[v0] Formatando data do gasto ${gasto.id}:`, gasto.data_gasto)
                 const dataFormatada = new Date(gasto.data_gasto).toLocaleDateString("pt-BR", {
                   timeZone: "UTC",
                 })
-                console.log(`[v0] Data formatada:`, dataFormatada)
 
                 return (
                   <TableRow key={gasto.id}>
