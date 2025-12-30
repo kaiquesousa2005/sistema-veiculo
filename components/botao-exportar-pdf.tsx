@@ -109,9 +109,10 @@ export function BotaoExportarPdf({ veiculo, gastos }: BotaoExportarPdfProps) {
 
         yPosition += 5
 
-        // Tabela de gastos da categoria
         const tableData = dados.gastos.map((gasto) => {
-          const dataFormatada = new Date(gasto.data_gasto + "T00:00:00Z").toLocaleDateString("pt-BR", {
+          // Garante que a data seja formatada corretamente
+          const dataObj = new Date(gasto.data_gasto)
+          const dataFormatada = dataObj.toLocaleDateString("pt-BR", {
             timeZone: "UTC",
           })
           const valorFormatado = new Intl.NumberFormat("pt-BR", {

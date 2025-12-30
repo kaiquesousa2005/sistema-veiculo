@@ -3,10 +3,11 @@
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Car, Bike, Calendar, TrendingUp, TrendingDown, Undo2, Trash2 } from "lucide-react"
-import { restaurarVeiculo, deletarVeiculoVendido } from "@/app/actions/vendas"
+import { Car, Bike, Calendar, TrendingUp, TrendingDown, Receipt, Trash2 } from "lucide-react"
+import { deletarVeiculoVendido } from "@/app/actions/vendas"
 import { useToast } from "@/hooks/use-toast"
 import { ModalEditarVeiculo } from "@/components/modal-editar-veiculo"
+import Link from "next/link"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,22 +42,6 @@ export function CardVeiculoVendido({ veiculo }: CardVeiculoVendidoProps) {
   const { toast } = useToast()
   const isLucro = Number(veiculo.lucro) > 0
   const custoTotal = Number(veiculo.valor_compra) + Number(veiculo.total_gastos)
-
-  async function handleRestaurar() {
-    const result = await restaurarVeiculo(veiculo.id)
-    if (result.success) {
-      toast({
-        title: "Veículo restaurado",
-        description: "O veículo foi devolvido ao estoque com todos os seus gastos.",
-      })
-    } else {
-      toast({
-        title: "Erro",
-        description: result.error,
-        variant: "destructive",
-      })
-    }
-  }
 
   async function handleDeletar() {
     const result = await deletarVeiculoVendido(veiculo.id)
@@ -140,27 +125,14 @@ export function CardVeiculoVendido({ veiculo }: CardVeiculoVendidoProps) {
       </CardContent>
       <CardFooter className="gap-2 flex-wrap">
         <ModalEditarVeiculo veiculo={veiculo} />
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline" size="sm" className="flex-1 bg-transparent">
-              <Undo2 className="h-4 w-4 mr-2" />
-              Restaurar
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Restaurar veículo ao estoque?</AlertDialogTitle>
-              <AlertDialogDescription>
-                O veículo será devolvido ao estoque ativo mantendo todos os gastos registrados. O caixa será ajustado
-                automaticamente.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={handleRestaurar}>Restaurar</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+
+        <Button asChild variant="outline" size="sm" className="flex-1 bg-transparent">
+          <Link href={`/veiculos/${veiculo.id}/gastos`}>
+            <Receipt className="h-4 w-4 mr-2" />
+            Gastos
+          </Link>
+        </Button>
+        {/* </CHANGE> */}
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
