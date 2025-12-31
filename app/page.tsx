@@ -3,6 +3,7 @@ import { obterSaldoCaixa } from "./actions/caixa"
 import { CardVeiculo } from "@/components/card-veiculo"
 import { CardCaixa } from "@/components/card-caixa"
 import { ModalCadastroVeiculo } from "@/components/modal-cadastro-veiculo"
+import { BotaoLogout } from "@/components/botao-logout"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { LayoutDashboard, TrendingUp } from "lucide-react"
@@ -35,6 +36,7 @@ export default async function HomePage() {
                 </Link>
               </Button>
               <ModalCadastroVeiculo />
+              <BotaoLogout />
             </div>
           </div>
         </div>

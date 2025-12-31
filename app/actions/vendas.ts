@@ -2,7 +2,7 @@
 
 import { sql } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { adicionarVenda, descontarCompra } from "./caixa"
+// import { adicionarVenda, descontarCompra } from "./caixa"
 
 export async function venderVeiculo(formData: FormData) {
   try {
@@ -23,7 +23,6 @@ export async function venderVeiculo(formData: FormData) {
     const entrada_valor = formData.get("entrada_valor") ? Number.parseFloat(formData.get("entrada_valor") as string) : 0
 
     let entrada_id = null
-    let valor_venda_liquido = valor_venda
 
     if (tem_entrada && entrada_placa) {
       const veiculoExistente = await sql`
@@ -50,9 +49,6 @@ export async function venderVeiculo(formData: FormData) {
         RETURNING id
       `
       entrada_id = resultEntrada[0].id
-
-      valor_venda_liquido = valor_venda - entrada_valor
-      await descontarCompra(entrada_valor)
     }
 
     await sql`
@@ -64,8 +60,6 @@ export async function venderVeiculo(formData: FormData) {
           data_venda = CURRENT_TIMESTAMP
       WHERE id = ${veiculo_id}
     `
-
-    await adicionarVenda(valor_venda_liquido)
 
     revalidatePath("/")
     revalidatePath("/vendidos")
@@ -91,32 +85,8 @@ export async function restaurarVeiculo(veiculoId: number) {
 
     const veiculoData = veiculo[0]
 
-    // Reverte o valor de venda do caixa
-    const valorVendaLiquido = Number(veiculoData.valor_venda) - Number(veiculoData.valor_entrada || 0)
-    await sql`
-      UPDATE caixa 
-      SET saldo = saldo - ${valorVendaLiquido},
-          ultima_atualizacao = CURRENT_TIMESTAMP
-      WHERE id = (SELECT id FROM caixa ORDER BY id LIMIT 1)
-    `
-
-    // Devolve o valor de compra ao caixa (pois o veículo voltou ao estoque)
-    await sql`
-      UPDATE caixa 
-      SET saldo = saldo + ${veiculoData.valor_compra},
-          ultima_atualizacao = CURRENT_TIMESTAMP
-      WHERE id = (SELECT id FROM caixa ORDER BY id LIMIT 1)
-    `
-
     // Remove veículo de entrada se existir
     if (veiculoData.veiculo_entrada_id) {
-      await sql`
-        UPDATE caixa 
-        SET saldo = saldo + ${veiculoData.valor_entrada},
-            ultima_atualizacao = CURRENT_TIMESTAMP
-        WHERE id = (SELECT id FROM caixa ORDER BY id LIMIT 1)
-      `
-
       // Remove gastos do veículo de entrada antes de deletá-lo
       await sql`DELETE FROM gastos WHERE veiculo_id = ${veiculoData.veiculo_entrada_id}`
       await sql`DELETE FROM veiculos WHERE id = ${veiculoData.veiculo_entrada_id}`
@@ -178,7 +148,7 @@ export async function deletarVeiculoVendido(veiculoId: number) {
 
     const veiculoData = veiculo[0]
 
-    // Remove o veículo de entrada se existir
+    // Remove veículo de entrada se existir
     if (veiculoData.veiculo_entrada_id) {
       await sql`DELETE FROM gastos WHERE veiculo_id = ${veiculoData.veiculo_entrada_id}`
       await sql`DELETE FROM veiculos WHERE id = ${veiculoData.veiculo_entrada_id}`

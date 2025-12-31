@@ -2,7 +2,6 @@
 
 import { sql } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { descontarCompra } from "./caixa"
 
 export async function cadastrarVeiculo(formData: FormData) {
   try {
@@ -31,7 +30,7 @@ export async function cadastrarVeiculo(formData: FormData) {
       VALUES (${tipo}, ${placa}, ${marca}, ${modelo}, ${versao}, ${ano_fabricacao}, ${ano_modelo}, ${valor_compra})
     `
 
-    await descontarCompra(valor_compra)
+    // await descontarCompra(valor_compra)
 
     revalidatePath("/")
     return { success: true }

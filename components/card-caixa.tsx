@@ -106,7 +106,7 @@ export function CardCaixa({ saldoInicial }: CardCaixaProps) {
             currency: "BRL",
           }).format(saldoInicial || 0)}
         </p>
-        <p className="text-sm text-white/80 mt-2">Atualizado automaticamente em compras e vendas</p>
+        <p className="text-sm text-white/80 mt-2">Controle manual do caixa da loja</p>
       </CardContent>
     </Card>
   )
