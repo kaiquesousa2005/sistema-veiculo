@@ -46,6 +46,8 @@ export async function verificarAutenticacao(): Promise<Usuario | null> {
 // Fazer login
 export async function fazerLogin(email: string, senha: string): Promise<{ sucesso: boolean; erro?: string }> {
   try {
+    console.log("[v0] Tentando login com email:", email)
+
     const resultado = await sql`
       SELECT id, email, senha_hash, nome 
       FROM usuarios 
@@ -53,16 +55,23 @@ export async function fazerLogin(email: string, senha: string): Promise<{ sucess
       LIMIT 1
     `
 
+    console.log("[v0] Usuário encontrado no banco:", resultado.length > 0)
+
     if (resultado.length === 0) {
+      console.log("[v0] Nenhum usuário encontrado com esse email")
       return { sucesso: false, erro: "Email ou senha incorretos" }
     }
 
     const usuario = resultado[0]
+    console.log("[v0] Hash armazenado no banco:", usuario.senha_hash)
+    console.log("[v0] Senha recebida:", senha)
 
     // Verificar senha com bcrypt
     const senhaValida = await bcrypt.compare(senha, usuario.senha_hash)
+    console.log("[v0] Senha válida:", senhaValida)
 
     if (!senhaValida) {
+      console.log("[v0] Senha incorreta")
       return { sucesso: false, erro: "Email ou senha incorretos" }
     }
 
@@ -76,9 +85,10 @@ export async function fazerLogin(email: string, senha: string): Promise<{ sucess
       path: "/",
     })
 
+    console.log("[v0] Login realizado com sucesso")
     return { sucesso: true }
   } catch (error) {
-    console.error("Erro no login:", error)
+    console.error("[v0] Erro no login:", error)
     return { sucesso: false, erro: "Erro ao fazer login" }
   }
 }
