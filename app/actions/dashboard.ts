@@ -4,6 +4,8 @@ import { sql } from "@/lib/db"
 
 export async function obterDadosDashboard() {
   try {
+    console.log("[v0] Buscando dados do dashboard...")
+
     // Estatísticas gerais
     const [stats] = await sql`
       SELECT 
@@ -15,6 +17,8 @@ export async function obterDadosDashboard() {
       FROM veiculos
     `
 
+    console.log("[v0] Stats:", stats)
+
     // Total de gastos em veículos ativos
     const [gastosAtivos] = await sql`
       SELECT COALESCE(SUM(g.valor), 0) as total_gastos_ativos
@@ -22,6 +26,8 @@ export async function obterDadosDashboard() {
       JOIN veiculos v ON v.id = g.veiculo_id
       WHERE v.status = 'ativo'
     `
+
+    console.log("[v0] Gastos ativos:", gastosAtivos)
 
     // Total de gastos em veículos vendidos
     const [gastosVendidos] = await sql`
@@ -31,8 +37,10 @@ export async function obterDadosDashboard() {
       WHERE v.status = 'vendido'
     `
 
+    console.log("[v0] Gastos vendidos:", gastosVendidos)
+
     // Gastos por categoria
-    const gastosPorCategoria = await sql`
+    const gastosPorCategoriaRaw = await sql`
       SELECT 
         c.nome,
         c.cor,
@@ -42,6 +50,14 @@ export async function obterDadosDashboard() {
       GROUP BY c.id, c.nome, c.cor
       ORDER BY total DESC
     `
+
+    const gastosPorCategoria = gastosPorCategoriaRaw.map((item) => ({
+      nome: item.nome,
+      cor: item.cor,
+      total: Number(item.total),
+    }))
+
+    console.log("[v0] Gastos por categoria:", gastosPorCategoria)
 
     // Vendas mensais (últimos 6 meses)
     const vendasMensais = await sql`
@@ -56,6 +72,8 @@ export async function obterDadosDashboard() {
       GROUP BY TO_CHAR(data_venda, 'YYYY-MM')
       ORDER BY mes
     `
+
+    console.log("[v0] Vendas mensais:", vendasMensais)
 
     // Top 5 veículos mais lucrativos
     const topVeiculos = await sql`
@@ -75,6 +93,8 @@ export async function obterDadosDashboard() {
       ORDER BY lucro DESC
       LIMIT 5
     `
+
+    console.log("[v0] Top veículos:", topVeiculos)
 
     const capitalAtivo = Number(stats.capital_investido_ativo) + Number(gastosAtivos.total_gastos_ativos)
     const lucroTotal =
