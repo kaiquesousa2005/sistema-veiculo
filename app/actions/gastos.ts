@@ -17,6 +17,8 @@ export async function adicionarGasto(formData: FormData) {
     `
 
     revalidatePath(`/veiculos/${veiculo_id}/gastos`)
+    revalidatePath("/")
+    revalidatePath("/dashboard")
     return { success: true }
   } catch (error) {
     console.error("Erro ao adicionar gasto:", error)
@@ -59,6 +61,8 @@ export async function excluirGasto(id: number, veiculoId: number) {
   try {
     await sql`DELETE FROM gastos WHERE id = ${id}`
     revalidatePath(`/veiculos/${veiculoId}/gastos`)
+    revalidatePath("/")
+    revalidatePath("/dashboard")
     return { success: true }
   } catch (error) {
     console.error("Erro ao excluir gasto:", error)
